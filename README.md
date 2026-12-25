@@ -146,6 +146,10 @@ python -m video_agents.cli batch "cinematic drone over Basra at sunset" --free-o
 Full guide (setup, keys, image-to-video, gateway API, Arabic FAQ):
 [docs/VIDEO_AGENTS.md](docs/VIDEO_AGENTS.md).
 
+**Publish it to people:** [docs/PUBLISHING.md](docs/PUBLISHING.md) — build the
+standalone zip (`dist/video-studio-standalone.zip`), push to Docker, or deploy free on
+Hugging Face Spaces / Render / Fly.io. The app reads `PORT` automatically.
+
 ## Contributing
 
 PRs target `dev`. Each PR is one concern, under ~400 lines of non-test diff, with tests and

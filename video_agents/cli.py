@@ -102,12 +102,15 @@ def cmd_batch(args) -> int:
 
 
 def cmd_serve(args) -> int:
+    import os
+
     import uvicorn
 
     from video_agents.server import app
 
-    print(f"Video Studio UI: http://0.0.0.0:{args.port}")
-    uvicorn.run(app, host="0.0.0.0", port=args.port)
+    port = args.port or int(os.environ.get("PORT", "8000"))
+    print(f"Video Studio UI: http://0.0.0.0:{port}")
+    uvicorn.run(app, host="0.0.0.0", port=port)
     return 0
 
 
@@ -142,8 +145,8 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--output-dir", default="outputs", help="Output directory")
     b.set_defaults(func=cmd_batch)
 
-    s = sub.add_parser("serve", help="Start the web UI")
-    s.add_argument("--port", type=int, default=8000)
+    s = sub.add_parser("serve", help="Start the web UI (PORT env var or --port)")
+    s.add_argument("--port", type=int, default=None, help="Port (default: PORT env var, else 8000)")
     s.set_defaults(func=cmd_serve)
 
     sub.choices["list"].set_defaults(func=cmd_list)

@@ -7,6 +7,7 @@ Endpoints:
   GET  /                Web UI (Arabic + English)
   GET  /api/agents      List agents
   POST /api/generate    Generate a video {prompt, agent, ...}
+  POST /api/generate-all  Generate the same prompt with several agents (كلهن معاً)
   GET  /outputs/{file}  Serve a generated file
   GET  /health          Health check
 """
@@ -32,6 +33,18 @@ OUTPUTS_DIR.mkdir(exist_ok=True)
 class GenerateIn(BaseModel):
     prompt: str = Field(..., min_length=1)
     agent: str = "demo"
+    model: str | None = None
+    duration_seconds: int = Field(default=5, ge=1, le=30)
+    aspect_ratio: str = "16:9"
+    negative_prompt: str | None = None
+    seed: int | None = None
+    image_url: str | None = None
+
+
+class BatchIn(BaseModel):
+    prompt: str = Field(..., min_length=1)
+    agents: list[str] | None = None
+    free_only: bool = False
     model: str | None = None
     duration_seconds: int = Field(default=5, ge=1, le=30)
     aspect_ratio: str = "16:9"
@@ -79,6 +92,35 @@ async def generate(body: GenerateIn):
         "status": result.status.value,
         "format": result.format,
         "prompt": result.prompt,
+    }
+
+
+@app.post("/api/generate-all")
+async def generate_all(body: BatchIn):
+    client = VideoClient()
+    results = await client.batch_async(
+        body.prompt,
+        agents=body.agents,
+        free_only=body.free_only,
+        model=body.model,
+        duration_seconds=body.duration_seconds,
+        aspect_ratio=body.aspect_ratio,
+        negative_prompt=body.negative_prompt,
+        seed=body.seed,
+        image_url=body.image_url,
+        output_dir=str(OUTPUTS_DIR),
+    )
+    ok = sum(1 for r in results if r["ok"])
+    return {
+        "prompt": body.prompt,
+        "summary": {"total": len(results), "ok": ok, "failed": len(results) - ok},
+        "results": [
+            {
+                **r,
+                "video_url": f"/outputs/{Path(r['local_path']).name}" if r.get("local_path") else r.get("video_url"),
+            }
+            for r in results
+        ],
     }
 
 
@@ -136,6 +178,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .agent span { font-size:12px; color:#9a9ab0; }
   .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
   .gallery video, .gallery img { width:100%; border-radius:10px; background:#000; }
+  .chip { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; background:#22c55e22; color:#4ade80; border:1px solid #22c55e44; margin-top:4px; }
+  .chip.key { background:#eab30822; color:#fbbf24; border-color:#eab30844; }
+  .batch-btn { background:linear-gradient(90deg,#34d399,#a78bfa); margin-top:10px; }
+  .batch-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+  .batch-card { border:1px solid #26263a; border-radius:12px; padding:12px; background:#10101d; }
+  .batch-card.ok { border-color:#22c55e66; }
+  .batch-card.fail { border-color:#ef444466; }
+  .batch-card b { font-size:15px; }
+  .batch-card .sub { font-size:12px; color:#9a9ab0; margin-top:4px; word-break:break-all; }
+  .batch-card img, .batch-card video { width:100%; border-radius:10px; background:#000; margin-top:8px; }
+  .free-title { color:#4ade80; font-weight:700; }
 </style>
 </head>
 <body>
@@ -147,6 +200,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <section class="card">
     <label>١) اختار الوكيل (Agent)</label>
     <div class="agents" id="agents"></div>
+    <div class="hint free-title">الوكلاء المجانيون (بدون مفتاح): demo · local — البقية تحتاج مفتاح مجاني/مدفوع</div>
     <div class="hint" id="agentHint"></div>
 
     <label>٢) اكتب وصف الفيديو (Prompt)</label>
@@ -173,6 +227,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     </div>
 
     <button id="go">✨ سوّي الفيديو</button>
+    <button id="batch" class="batch-btn">✨ كلهن معاً — سوّي الفيديو لكل الوكلاء</button>
     <div id="status"></div>
     <div id="error"></div>
   </section>
@@ -181,6 +236,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <label>النتيجة</label>
     <div id="player"></div>
     <div class="hint" id="meta"></div>
+  </section>
+
+  <section class="card" id="batchSection" style="display:none">
+    <label>نتيجة "كلهن معاً" (كل الوكلاء)</label>
+    <div id="batchMeta" class="hint"></div>
+    <div class="batch-grid" id="batchResults"></div>
   </section>
 
   <section class="card">
@@ -200,7 +261,10 @@ async function loadAgents() {
   for (const a of agents) {
     const d = document.createElement("div");
     d.className = "agent" + (a.name === selectedAgent ? " sel" : "");
-    d.innerHTML = `<b>${a.name}</b><span>${a.needs_key ? a.env_var : "بدون مفتاح"}</span>`;
+    const chip = a.needs_key
+      ? `<span class="chip key">يحتاج مفتاح</span>`
+      : `<span class="chip">مجاني</span>`;
+    d.innerHTML = `<b>${a.name}</b>${chip}<span>${a.needs_key ? a.env_var : "بدون مفتاح"}</span>`;
     d.onclick = () => { selectedAgent = a.name; loadAgents(); };
     box.appendChild(d);
   }
@@ -240,6 +304,49 @@ $("go").onclick = async () => {
     $("status").textContent = "";
   } finally {
     $("go").disabled = false;
+  }
+};
+
+$("batch").onclick = async () => {
+  const prompt = $("prompt").value.trim();
+  if (!prompt) { $("error").textContent = "اكتب وصف الفيديو أولاً."; return; }
+  $("error").textContent = "";
+  $("status").textContent = "⏳ جاي يبولّغ كل الوكلاء... (الوكيل الحقيقيون ممكن ياخدوا دقيقة أو أكثر)";
+  $("batch").disabled = true; $("go").disabled = true;
+  try {
+    const res = await fetch("/api/generate-all", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        prompt,
+        duration_seconds: parseInt($("duration").value || "5"),
+        aspect_ratio: $("ratio").value,
+        image_url: $("imageUrl").value.trim() || null,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "صار خطأ");
+    $("status").textContent = `✅ خلص — ${data.summary.ok} من ${data.summary.total} وكيل نجحوا`;
+    $("batchSection").style.display = "block";
+    $("batchResults").innerHTML = "";
+    $("batchMeta").textContent = `${data.summary.ok} نجح · ${data.summary.failed} فشل — ${prompt.slice(0,60)}`;
+    for (const r of data.results) {
+      const d = document.createElement("div");
+      d.className = "batch-card " + (r.ok ? "ok" : "fail");
+      const body = r.ok
+        ? `<b>${r.agent}</b><div class="sub">${r.format || ""} · ${r.model || ""}</div>` +
+          (r.video_url ? (r.format === "gif"
+            ? `<img src="${r.video_url}">`
+            : `<video src="${r.video_url}" controls loop muted playsinline></video>`) : "")
+        : `<b>${r.agent}</b><div class="sub">❌ ${r.error || "فشل"}</div>`;
+      d.innerHTML = body;
+      $("batchResults").appendChild(d);
+    }
+  } catch (e) {
+    $("error").textContent = "❌ " + e.message;
+    $("status").textContent = "";
+  } finally {
+    $("batch").disabled = false; $("go").disabled = false;
   }
 };
 

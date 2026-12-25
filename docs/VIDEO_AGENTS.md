@@ -6,9 +6,11 @@
 1. **`video_agents/`** — حزمة مستقلة: واجهة ويب + CLI + Python API، بدون مفتاح عبر الوكيل التجريبي `demo`.
 2. **`serverRouter/`** — نفس الوكلاء عبر Gateway الموجود: `POST /v1/videos/generate` و `GET /v1/models/video`.
 
-> **جرّب فوراً بدون أي مفتاح:**
+> **جرّب فوراً بدون أي مفتاح (المجاني فوراً):**
 > ```bash
 > python -m video_agents.cli generate "لقطة درون فوق البصرة وقت الغروب" --agent demo --duration 3
+> # وكلهن معاً (كل الوكلاء المجانيين):
+> python -m video_agents.cli batch "لقطة درون فوق البصرة وقت الغروب" --free-only --duration 3
 > ```
 
 ---
@@ -34,6 +36,47 @@ python -m video_agents.cli list
 
 ---
 
+## 1.5) الأدوات المجانية (مجانية فعلاً) | Free tools that stay free
+
+السؤال اللي يطرحه كثير: **شنو يعني مجاني داخلياً فعلياً؟**
+
+| الوكيل | شنو يعني مجاني؟ | هل اختُبر end-to-end؟ |
+|---|---|---|
+| `demo` | **بدون أي مفتاح** — يرندر فيديو متحرك محليًا من الوصف. نعم، ويشتغل فوراً. | ✅ اختُبر كاملاً (GIF) |
+| `local` | **بدون مفتاح** — يدعى ComfyUI على جهازك (SVD/AnimateDiff). مجاني 100% لو كان عندك GPU. بدون ComfyUI يشتغل ويرجع رسالة واضحة بدل ما ينكسر. | ✅ (يرجع خطأ واضح بدون ComfyUI) |
+
+الوكلاء الآخرون (`fal`، `veo`، `kling`، `replicate`، `runway`، `pika`، `sora`) **يحتاجون حساب/مفتاح** — أغلبهم يقدم طبقة مجانية محدودة (رصيد عند التسجيل). هذي حقيقتها: المجاني = نستخدم محاكي demo + ComfyUI المحلي. كل الوكلاء السحابية تحتاج حساب مجاني من الجهة المقدّمة لهم.
+
+### كلهن معاً (Batch mode) — سوّي الفيديو لكل الوكلاء
+
+الأمر يولد الفيديو نفسه لكل الوكلاء باختيارك — ويريح النتيجةلكل وكيل (بعضهم قد يفشل بسبب مفاتيح غائبة، والآخر لا يبقى معلقاً):
+
+```bash
+# كل الوكلاء (demo يعمل؛ البقية تحتاج مفاتيح)
+python -m video_agents.cli batch "لقطة درون فوق البصرة وقت الغروب" --duration 3
+
+# المجانيون فقط (demo, local)
+python -m video_agents.cli batch "لقطة درون فوق البصرة وقت الغروب" --free-only --duration 3
+```
+
+```python
+from video_agents import VideoClient
+
+client = VideoClient()
+results = client.batch(
+    "لقطة درون فوق البصرة وقت الغروب",
+    agents=None,     # كل الوكلاء أو None=كل الوكلاء، أو قائمة مثل ["demo", "fal"]
+    free_only=True,  # -> demo + local فقط
+    duration_seconds=3,
+)
+for r in results:
+    print(r["agent"], "✅" if r["ok"] else "❌", r["local_path"] or r["error"])
+```
+
+الواجهة الويب فيها زر **«كلهن معاً»** — سوّي الفيديو لكل الوكلاء دفعة واحدة، وتظهر النتائج في شبكة مع الحالة (✅/❌) وخطأ الوكيل الفاشل.
+
+---
+
 ## 2) الاستخدام السريع | Quick start
 
 ### أ) واجهة الويب (الأسهل)
@@ -41,7 +84,7 @@ python -m video_agents.cli list
 python -m video_agents.cli serve --port 8000
 # افتح http://localhost:8000
 ```
-واجهة عربية/إنجليزية: تختار الوكيل، تكتب الوصف، تختار المدة والأبعاد (أفقي 16:9 لليوتيوب، عمودي 9:16 لتيك توك/ريلز)، وتضغط «سوّي الفيديو».
+واجهة عربية/إنجليزية: تختار الوكيل، تكتب الوصف، تختار المدة والأبعاد (أفقي 16:9 لليوتيوب، عمودي 9:16 لتيك توك/ريلز)، وتضغط «سوّي الفيديو» — أو زر «كلهن معاً» لتشغيل الفيديو مع كل الوكلاء دفعة واحدة.
 
 ### ب) من سطر الأوامر
 ```bash
@@ -130,7 +173,7 @@ video_agents/
 ├── models.py            # VideoGenerationRequest/Response, AgentInfo
 ├── client.py            # VideoClient — واجهة موحدة لكل الوكلاء
 ├── registry.py          # سجل الوكلاء (AGENTS, AGENT_INFO)
-├── cli.py               # list / generate / serve
+├── cli.py               # list / generate / batch / serve
 ├── server.py            # واجهة ويب + API
 └── providers/
     ├── base.py          # BaseVideoProvider + أدوات مشتركة
@@ -160,7 +203,7 @@ serverRouter/
 ## 6) الاختبارات
 
 ```bash
-python -m pytest tests/test_video_agents.py tests/test_video_gateway.py -q
+python -m pytest tests/test_video_agents.py tests/test_video_gateway.py tests/test_video_batch.py tests/test_video_routes.py -q
 ```
 
 ---

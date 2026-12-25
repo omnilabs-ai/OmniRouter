@@ -124,8 +124,9 @@ the rest is retired, one PR at a time. See [docs/v1/README.md](docs/v1/README.md
 ## 🎬 Video Studio — AI video generation agents
 
 `video_agents/` adds AI video generation: write a description, pick an agent, get a video.
-A local **demo** agent works instantly with no API key; cloud agents (Fal, Veo, Kling,
-Replicate, Runway, Pika, Sora, local ComfyUI) activate once you drop a key in `.env`.
+A local **demo** agent works instantly with no API key; the **local** ComfyUI agent is free too
+(needs your own GPU). Cloud agents (Fal, Veo, Kling, Replicate, Runway, Pika, Sora) activate once you
+drop a free-tier key in `.env`.
 
 ```bash
 # web UI (Arabic + English) — pick an agent, write a prompt, choose duration/aspect ratio
@@ -134,6 +135,9 @@ python -m video_agents.cli serve --port 8000
 # or from the CLI / Python
 python -m video_agents.cli generate "cinematic drone over Basra at sunset" --agent demo --duration 5
 python -m video_agents.cli list
+
+# free tools, all together — run the same prompt on every keyless agent
+python -m video_agents.cli batch "cinematic drone over Basra at sunset" --free-only --duration 3
 
 # same agents are also exposed by the v1 gateway
 #   POST /v1/videos/generate   ·   GET /v1/models/video

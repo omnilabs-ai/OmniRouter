@@ -16,6 +16,16 @@ class ModelProvider(str, Enum):
     DEEPSEEK = "deepseek"
     TOGETHER = "together"
     STABLEDIFFUSION = "stablediffusion"
+    # Video generation agents (see video_agents/ and docs/VIDEO_AGENTS.md)
+    VIDEO_DEMO = "video-demo"
+    VIDEO_FAL = "video-fal"
+    VIDEO_REPLICATE = "video-replicate"
+    VIDEO_RUNWAY = "video-runway"
+    VIDEO_PIKA = "video-pika"
+    VIDEO_KLING = "video-kling"
+    VIDEO_VEO = "video-veo"
+    VIDEO_SORA = "video-sora"
+    VIDEO_LOCAL = "video-local"
 
 ## Chat Completion Models
 class ChatMessage(BaseModel):
@@ -94,6 +104,44 @@ class ImageGenerationResponse(BaseModel):
     urls: List[str] = Field(..., description="URLs of the generated images")
     model: str = Field(..., description="Name of the model used")
     provider: str = Field(..., description="Provider that generated the images")
+
+## Video Generation Models
+class VideoAspectRatio(str, Enum):
+    """Supported video aspect ratios"""
+    LANDSCAPE = "16:9"
+    PORTRAIT = "9:16"
+    SQUARE = "1:1"
+    CLASSIC = "4:3"
+
+class VideoJobStatus(str, Enum):
+    """Status of a video generation job"""
+    QUEUED = "queued"
+    PROCESSING = "processing"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+class VideoGenerationRequest(BaseModel):
+    """Input parameters for a video generation request"""
+    prompt: str = Field(..., description="Text description of the desired video")
+    model: str = Field(default="demo", description="Video agent/model to use (see /v1/models/video)")
+    duration_seconds: int = Field(default=5, ge=1, le=30, description="Duration in seconds")
+    aspect_ratio: VideoAspectRatio = Field(default=VideoAspectRatio.LANDSCAPE, description="Output aspect ratio")
+    negative_prompt: Optional[str] = Field(default=None, description="What to avoid in the video")
+    seed: Optional[int] = Field(default=None, description="Random seed for reproducibility")
+    image_url: Optional[str] = Field(default=None, description="Input image URL for image-to-video")
+    output_dir: str = Field(default="outputs", description="Directory to save the video")
+
+class VideoGenerationResponse(BaseModel):
+    """Response from a video generation request"""
+    video_url: str = Field(..., description="URL of the generated video (or local path for demo)")
+    local_path: Optional[str] = Field(default=None, description="Local path where the video was saved")
+    model: str = Field(..., description="Video model/agent used")
+    provider: str = Field(..., description="Agent that generated the video")
+    status: VideoJobStatus = Field(default=VideoJobStatus.COMPLETED, description="Job status")
+    job_id: Optional[str] = Field(default=None, description="Provider job ID, if any")
+    duration_seconds: Optional[int] = Field(default=None, description="Video duration")
+    format: str = Field(default="mp4", description="File format (mp4, gif, ...)")
+    error: Optional[str] = Field(default=None, description="Error message if failed")
 
 
 class BenchmarkScores(BaseModel, Mapping):

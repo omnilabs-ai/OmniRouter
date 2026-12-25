@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from .datamodels import ChatCompletionRequest, ChatCompletionResponse, ImageGenerationRequest, ImageGenerationResponse, ChatCompletionGenerator, ChatReasoningRequest, ChatReasoningResponse, ChatReasoningGenerator
+from .datamodels import ChatCompletionRequest, ChatCompletionResponse, ImageGenerationRequest, ImageGenerationResponse, ChatCompletionGenerator, ChatReasoningRequest, ChatReasoningResponse, ChatReasoningGenerator, VideoGenerationRequest, VideoGenerationResponse
 
 class ChatProvider(ABC):
     """Abstract base class for chat completion providers"""
@@ -44,6 +44,16 @@ class ImageProvider(ABC):
     async def generate_image(self, request: ImageGenerationRequest) -> ImageGenerationResponse:
         """
         Generate an image based on the given request
+        """
+        pass
+
+class VideoProvider(ABC):
+    """Abstract base class for video generation providers (agents)"""
+
+    @abstractmethod
+    async def generate_video(self, request: VideoGenerationRequest) -> VideoGenerationResponse:
+        """
+        Generate a video based on the given request
         """
         pass
 

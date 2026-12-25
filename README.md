@@ -110,6 +110,9 @@ docs/adr/            architecture decision records
 serverRouter/        v1 router (FastAPI gateway with a benchmark-lookup smart router, 2025)
 testLib/             v1 integration tests (need live provider keys)
 docs/v1/README.md    how to run v1
+video_agents/        AI video generation agents (web UI + CLI + Python API; no key needed for `demo`)
+tests/               offline tests for the video agents and the gateway wiring
+docs/VIDEO_AGENTS.md full guide to video agents (Arabic + English)
 ```
 
 v1 is the original OmniRouter: a unified chat/image/reasoning API over OpenAI, Anthropic,
@@ -117,6 +120,35 @@ Gemini and Together with a six-category "smart router" that ranked models by pub
 scores. It is kept as reference while v2 is built; its reusable pieces (the cross-provider
 function registry, the decision-trace idea) are ported as the matching v2 features land, and
 the rest is retired, one PR at a time. See [docs/v1/README.md](docs/v1/README.md) to run it.
+
+## 🎬 Video Studio — AI video generation agents
+
+`video_agents/` adds AI video generation: write a description, pick an agent, get a video.
+A local **demo** agent works instantly with no API key; the **local** ComfyUI agent is free too
+(needs your own GPU). Cloud agents (Fal, Veo, Kling, Replicate, Runway, Pika, Sora) activate once you
+drop a free-tier key in `.env`.
+
+```bash
+# web UI (Arabic + English) — pick an agent, write a prompt, choose duration/aspect ratio
+python -m video_agents.cli serve --port 8000
+
+# or from the CLI / Python
+python -m video_agents.cli generate "cinematic drone over Basra at sunset" --agent demo --duration 5
+python -m video_agents.cli list
+
+# free tools, all together — run the same prompt on every keyless agent
+python -m video_agents.cli batch "cinematic drone over Basra at sunset" --free-only --duration 3
+
+# same agents are also exposed by the v1 gateway
+#   POST /v1/videos/generate   ·   GET /v1/models/video
+```
+
+Full guide (setup, keys, image-to-video, gateway API, Arabic FAQ):
+[docs/VIDEO_AGENTS.md](docs/VIDEO_AGENTS.md).
+
+**Publish it to people:** [docs/PUBLISHING.md](docs/PUBLISHING.md) — build the
+standalone zip (`dist/video-studio-standalone.zip`), push to Docker, or deploy free on
+Hugging Face Spaces / Render / Fly.io. The app reads `PORT` automatically.
 
 ## Contributing
 

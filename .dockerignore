@@ -1,0 +1,11 @@
+.git
+.env
+outputs/
+VoiceStudio/
+tests/
+docs/
+*.md
+.gitignore
+__pycache__/
+*.pyc
+dist/

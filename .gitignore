@@ -26,6 +26,10 @@ htmlcov/
 *.db
 *.sqlite
 .omni/
+outputs/
+*.mp4
+*.webm
+*.mov
 
 # v1 (serverRouter) leftovers
 .vercel
@@ -41,3 +45,6 @@ serverRouter/DS_Store
 .vscode/
 .DS_Store
 Thumbs.db
+
+# nested repo (cloned for joint work, tracked separately)
+VoiceStudio/

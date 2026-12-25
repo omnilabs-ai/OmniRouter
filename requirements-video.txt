@@ -1,0 +1,7 @@
+# Zero-setup Video Studio — only needs Python 3.10+
+# (the "demo" agent and the UI work with this; cloud agents read keys from the environment)
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.7
+Pillow>=10.0
+httpx>=0.27

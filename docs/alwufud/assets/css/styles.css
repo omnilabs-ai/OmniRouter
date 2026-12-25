@@ -913,6 +913,81 @@ section[id], article[id], div[id] { scroll-margin-top: calc(var(--header-h) + 14
   cursor: pointer;
 }
 
+
+/* ---------- Brand logo (real logo drops in as assets/logo.png) ---------- */
+.brand__logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  object-fit: cover;
+  background: rgba(10, 31, 51, 0.06);
+  flex: none;
+}
+
+/* ---------- Posts feed (mirrors the company's published posts) ---------- */
+.posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.post {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 20px 20px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s;
+}
+.post:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(201, 162, 75, 0.5); }
+.post__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.post__date {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold-deep);
+  letter-spacing: 0.4px;
+  direction: ltr;
+}
+.post__tag {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--teal);
+  background: rgba(14, 143, 134, 0.1);
+  border-radius: 999px;
+  padding: 4px 11px;
+}
+.post__text {
+  margin: 0;
+  font-size: 14.8px;
+  line-height: 1.9;
+  color: #2a3844;
+  flex: 1;
+}
+.post__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+  font-size: 12.8px;
+}
+.post__link { font-weight: 700; color: var(--navy); }
+.post__link:hover { color: var(--teal); }
+.post__handle { color: #91a1ae; direction: ltr; font-size: 12px; }
+.posts__note {
+  margin-top: 22px;
+  font-size: 13.6px;
+  color: var(--muted);
+  text-align: center;
+}
+.posts__note a { color: var(--navy); font-weight: 700; text-decoration: underline; text-decoration-color: rgba(201,162,75,.6); text-underline-offset: 3px; }
+
+@media (max-width: 1040px) {
+  .posts { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 620px) {
+  .posts { grid-template-columns: 1fr; }
+}
+
 /* ---------- Reveal animation ---------- */
 .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
 .reveal.is-in { opacity: 1; transform: none; }

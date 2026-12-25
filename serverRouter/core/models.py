@@ -372,5 +372,81 @@ REASONING_MODELS = {
     )
 }
 
+# Video models registry (AI video generation agents)
+VIDEO_MODELS = {
+    "demo": ModelInfo(
+        name="demo",
+        provider=ModelProvider.VIDEO_DEMO,
+        description=(
+            "Offline demo video agent — animated video from your prompt. "
+            "Strengths: works instantly, no API key. Weaknesses: stylized animation, not photoreal."
+        )
+    ),
+    "fal": ModelInfo(
+        name="fal",
+        provider=ModelProvider.VIDEO_FAL,
+        description=(
+            "Fal.ai video agent — one key for Kling, Veo 3, Runway, Pika and Wan. "
+            "Strengths: many models, fast. Weaknesses: pay-per-video."
+        )
+    ),
+    "replicate": ModelInfo(
+        name="replicate",
+        provider=ModelProvider.VIDEO_REPLICATE,
+        description=(
+            "Replicate video agent — hundreds of video models (SVD, AnimateDiff, ...). "
+            "Strengths: huge model choice. Weaknesses: pay-per-second."
+        )
+    ),
+    "runway": ModelInfo(
+        name="runway",
+        provider=ModelProvider.VIDEO_RUNWAY,
+        description=(
+            "Runway Gen-4 video agent — cinematic text/image-to-video. "
+            "Strengths: cinematic quality. Weaknesses: credits/subscription."
+        )
+    ),
+    "pika": ModelInfo(
+        name="pika",
+        provider=ModelProvider.VIDEO_PIKA,
+        description=(
+            "Pika video agent — fast text-to-video with effects. "
+            "Strengths: quick and fun. Weaknesses: free tier limits."
+        )
+    ),
+    "kling": ModelInfo(
+        name="kling",
+        provider=ModelProvider.VIDEO_KLING,
+        description=(
+            "Kling AI video agent — high-quality text/image-to-video. "
+            "Strengths: high quality. Weaknesses: daily free credit limits."
+        )
+    ),
+    "veo": ModelInfo(
+        name="veo",
+        provider=ModelProvider.VIDEO_VEO,
+        description=(
+            "Google Veo 3 video agent — best quality with audio, via Gemini API. "
+            "Strengths: top quality + audio. Weaknesses: limited free tier."
+        )
+    ),
+    "sora": ModelInfo(
+        name="sora",
+        provider=ModelProvider.VIDEO_SORA,
+        description=(
+            "OpenAI Sora video agent. "
+            "Strengths: high quality. Weaknesses: limited/invite-only access."
+        )
+    ),
+    "local": ModelInfo(
+        name="local",
+        provider=ModelProvider.VIDEO_LOCAL,
+        description=(
+            "Local ComfyUI video agent (SVD/AnimateDiff) — needs a GPU and ComfyUI running. "
+            "Strengths: free, private. Weaknesses: needs local setup."
+        )
+    ),
+}
+
 # Combined models dictionary
-MODELS = {**CHAT_MODELS, **IMAGE_MODELS, **REASONING_MODELS} 
+MODELS = {**CHAT_MODELS, **IMAGE_MODELS, **REASONING_MODELS, **VIDEO_MODELS}

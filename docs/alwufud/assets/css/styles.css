@@ -114,7 +114,9 @@ p:last-child { margin-bottom: 0; }
   padding-inline: 22px;
 }
 
-.section { padding: clamp(58px, 8vw, 100px) 0; position: relative; }
+.section { padding: clamp(58px, 8vw, 100px) 0; position: relative; scroll-margin-top: calc(var(--header-h) + 14px); }
+
+section[id], article[id], div[id] { scroll-margin-top: calc(var(--header-h) + 14px); }
 .section--sand { background: linear-gradient(180deg, var(--sand), #faf6ef); }
 .section--navy { background: var(--navy); color: #e7eef6; }
 .section--navy h2, .section--navy h3 { color: #fff; }
@@ -643,7 +645,7 @@ p:last-child { margin-bottom: 0; }
 .gallery .g-wide { grid-column: span 2; }
 
 /* ---------- Testimonials ---------- */
-.quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 18px; }
 .quote {
   background: #fff;
   border-radius: var(--radius-sm);
@@ -922,6 +924,11 @@ p:last-child { margin-bottom: 0; }
 }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 1200px) {
+  .nav a { padding: 8px 9px; font-size: 14.2px; }
+  .brand__tag { display: none; }
+}
+
 @media (max-width: 1040px) {
   .features__grid { grid-template-columns: repeat(2, 1fr); }
   .feature:nth-child(2) { border-inline-end: 0; }
@@ -929,17 +936,17 @@ p:last-child { margin-bottom: 0; }
   .services__grid { grid-template-columns: repeat(2, 1fr); }
   .why__grid { grid-template-columns: repeat(2, 1fr); }
   .quotes { grid-template-columns: 1fr 1fr; }
-  .quotes .quote:last-child { display: none; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .header-phone { display: none; }
 }
 
 @media (max-width: 860px) {
   :root { --header-h: 66px; }
+  .topbar { display: none; }
   .nav {
     position: fixed;
     inset: 0 0 auto 0;
-    top: calc(var(--header-h) + 38px);
+    top: var(--header-h);
     background: #fff;
     border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow);
@@ -983,7 +990,6 @@ p:last-child { margin-bottom: 0; }
   .feature:nth-child(3) { border-bottom: 1px solid var(--line); }
   .feature:last-child { border-bottom: 0; }
   .services__grid, .why__grid, .quotes { grid-template-columns: 1fr; }
-  .quotes .quote:last-child { display: block; }
   .form-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
   .hero__cta .btn { flex: 1 1 100%; }
